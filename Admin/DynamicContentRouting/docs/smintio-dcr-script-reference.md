@@ -176,6 +176,7 @@ costs a statement out of the budget. Use `error()` instead.
 | `getTypeFullName()` | its fully qualified name |
 | `getUserUuid()` | the user's UUID, or `null` for an anonymous visitor |
 | `getUserIsAnonymous()` | `true` for an anonymous visitor, `false` for a signed-in user, `null` if unknown |
+| `getUserGroupUuids()` | the UUIDs of the user's frontend user groups in this portal, as numbers, e.g. `[4711, 4712]`, or `null` if unknown |
 | `getPortalUuid()` | the UUID of the portal the request belongs to |
 | `getPageConfigurationUuid()` | the UUID of the page configuration the request originates from, where there is one |
 | `getConnectorInstanceKey()` | the connector instance behind this data adapter, in the form `"c:<uuid>"` |

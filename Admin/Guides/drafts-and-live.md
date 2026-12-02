@@ -15,16 +15,16 @@ Page edits are the only way to collect many changes to one page and review them 
 
 | Change | Tool | Result |
 |---|---|---|
-| Collect changes to the components of a page | `page_edit_add` | Kept as page edits, the page does not change |
+| Collect changes to the components and the page template fields of a page | `page_edit_add` | Kept as page edits, the page does not change |
 | Read the collected changes | `page_edit_get` | Nothing changes, each component shows in `PendingValues` the values the save writes |
 | Drop the collected changes | `page_edit_discard` | The page edits are gone for every session of the person, the page and a saved draft stay as they are |
 | Save the collected changes for review | `page_edit_save_draft` | Draft, the live page is unchanged, returns a PreviewUrl |
 | Save the collected changes | `page_edit_save_live` | Live, then the page edits are cleared |
-| Change page settings | `page_settings_update` | Live, or a draft when you pass `previewUuid` |
+| Change other page settings, such as the name | `page_settings_update` | Live, or a draft when you pass `previewUuid` |
 | Create a page | `page_configuration_create` | Live, a page created with `disabled` true is hidden |
 | Create or change a resource | `resource_create`, `resource_update` | Live at once, no draft |
 
-Of the tools in this table, only `page_settings_update` takes a `previewUuid`. Its draft starts from the live page and holds only that one change.
+Of the tools in this table, only `page_settings_update` takes a `previewUuid`. Its draft starts from the live page and holds only that one change, and a later `page_edit_save_draft` replaces it. To review the page template fields together with the components, send them as a `settings` operation of `page_edit_add`.
 
 ## Resources have no draft
 
@@ -34,7 +34,7 @@ A resource is a shared item such as a text, an image or a video that a component
 
 - Page edits expire 12 hours after the last page edit call.
 - Page edits belong to one person and one page, and every session of that person shares them. After a discard in another session, `page_edit_get` and both saves name the time of the discard.
-- An empty value in a `values` operation clears the field at the save. An `add` leaves empty values out.
+- An empty value in a `values` or `settings` operation clears the field at the save. An `add` leaves empty values out.
 - A slot that falls below its minimum count is noted by `page_edit_add` and refused at the save, so add a component back first.
 - A page created or set to disabled is hidden and cannot be previewed, so its PreviewUrl does not open it. Make it visible with `page_settings_update` and `disabled` false, then save the draft again.
 - Both saves need the current page `version`. A changed page is refused and the answer names the new version.
