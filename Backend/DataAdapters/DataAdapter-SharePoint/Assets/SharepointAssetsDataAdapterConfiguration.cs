@@ -70,8 +70,6 @@ namespace SmintIo.Portals.DataAdapter.SharePoint.Assets
 
         public bool SmintIoDisableMetadataSecurity { get; set; }
 
-        public SmintIoDataSearchIndexFulltextSearchType SmintIoSearchIndexFulltextSearchType { get; set; }
-
         public bool SmintIoSearchIndexEnableAutoCompletion { get; set; }
 
         public bool EnableFolderNavigation { get; set; }
@@ -80,17 +78,7 @@ namespace SmintIo.Portals.DataAdapter.SharePoint.Assets
 
         public bool SmintIoSearchIndexEnableNaturalLanguageSearch { get; set; }
 
-        public int SmintIoSearchIndexNaturalLanguageSearchSimilarity { get; set; }
-
         public bool SmintIoSearchIndexEnableReverseImageSearch { get; set; }
-
-        public int SmintIoSearchIndexReverseImageSearchSimilarity { get; set; }
-
-        public SmintIoDataSearchIndexAiSearchMergingBehaviorType SmintIoSearchIndexNaturalLanguageSearchAiSearchMergingBehaviorType { get; set; }
-
-        public SmintIoDataSearchIndexAiSearchMergingBehaviorType SmintIoSearchIndexReverseImageSearchAiSearchMergingBehaviorType { get; set; }
-
-        public SmintIoDataSearchIndexAiSearchMergingBehaviorType SmintIoSearchIndexAiSearchMergingBehaviorType { get; set; }
 
         public ISmintedAi SmintedAiDataAdapter { get; set; }
     }
