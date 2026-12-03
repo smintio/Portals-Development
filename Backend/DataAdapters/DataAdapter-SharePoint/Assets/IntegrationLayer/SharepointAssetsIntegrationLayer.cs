@@ -58,18 +58,8 @@ namespace SmintIo.Portals.DataAdapter.SharePoint.Assets
 
             var converter = new SharepointContentConverter(_logger, Context, _sharepointClient, _entityModelProvider, parentFolderIdsByAssetId);
 
-            var assetDataObjectTasks = driveItemList.DriveItems
-                .Where(di => di.IsAsset())
-                .Select(di => converter.GetAssetDataObjectAsync(di))
-                .ToArray();
-
-            var folderDataObjectTasks = driveItemList.DriveItems
-                .Where(di => di.IsFolder())
-                .Select(di => converter.GetFolderDataObjectAsync(di))
-                .ToArray();
-
-            var assetDataObjects = await Task.WhenAll(assetDataObjectTasks).ConfigureAwait(false);
-            var folderDataObjects = await Task.WhenAll(folderDataObjectTasks).ConfigureAwait(false);
+            var assetDataObjects = await SelectInParallelAsync(driveItemList.DriveItems.Where(di => di.IsAsset()), (di, _) => converter.GetAssetDataObjectAsync(di)).ConfigureAwait(false);
+            var folderDataObjects = await SelectInParallelAsync(driveItemList.DriveItems.Where(di => di.IsFolder()), (di, _) => converter.GetFolderDataObjectAsync(di)).ConfigureAwait(false);
 
             var folderContentsResult = new GetFolderContentsResult()
             {

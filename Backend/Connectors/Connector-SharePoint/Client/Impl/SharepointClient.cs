@@ -15,6 +15,7 @@ using SmintIo.Portals.Connector.SharePoint.Models;
 using SmintIo.Portals.ConnectorSDK.Clients.Prefab;
 using SmintIo.Portals.ConnectorSDK.Models;
 using SmintIo.Portals.SDK.Core.Cache;
+using SmintIo.Portals.SDK.Core.Execution;
 using SmintIo.Portals.SDK.Core.Http.Prefab.Extensions;
 using SmintIo.Portals.SDK.Core.Http.Prefab.Models;
 using SmintIo.Portals.SDK.Core.Models.Context;
@@ -317,12 +318,9 @@ namespace SmintIo.Portals.Connector.SharePoint.Client.Impl
 
         private async Task SetCurrencyLocalesAsync(string siteId, string documentListId, ColumnDefinitionResponse[] columnDefinitionResponses)
         {
-            var currencyColumnDefinitionTasks = columnDefinitionResponses
-                .Where(cdr => cdr.FieldType == SharepointFieldType.Currency)
-                .Select(cdr => GetColumnDefinitionAsync(siteId, documentListId, cdr.Id))
-                .ToArray();
-
-            var currencyColumnDefinitions = await Task.WhenAll(currencyColumnDefinitionTasks).ConfigureAwait(false);
+            var currencyColumnDefinitions = await ParallelExecutor.SelectAsync(
+                columnDefinitionResponses.Where(cdr => cdr.FieldType == SharepointFieldType.Currency),
+                (cdr, _) => GetColumnDefinitionAsync(siteId, documentListId, cdr.Id)).ConfigureAwait(false);
 
             foreach (var currencyColumnDefinition in currencyColumnDefinitions)
             {

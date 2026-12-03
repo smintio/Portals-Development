@@ -1,7 +1,7 @@
 Smint.io Portals backend component recipes
 ==========================================
 
-Current version of this document is: 2.4.0 (as of 15th of September, 2026)
+Current version of this document is: 2.5.0 (as of 2nd of December, 2026)
 
 Task-shaped answers to "how do I …?", each one complete enough to paste into a component and
 adapt. The other backend documents describe *what exists*; this one shows *how it is used*.
@@ -16,6 +16,7 @@ in.
 1. [How do I make one dropdown depend on another?](#user-content-how-do-i-make-one-dropdown-depend-on-another) — basic
 1. [How do I turn the external system's errors into something usable?](#user-content-how-do-i-turn-the-external-systems-errors-into-something-usable) — basic
 1. [How do I survive rate limiting?](#user-content-how-do-i-survive-rate-limiting) — basic
+1. [How do I read many assets when the API takes one at a time?](#user-content-how-do-i-read-many-assets-when-the-api-takes-one-at-a-time) — basic
 1. [How do I cache an expensive lookup?](#user-content-how-do-i-cache-an-expensive-lookup) — basic
 1. [How do I report that an asset does not exist?](#user-content-how-do-i-report-that-an-asset-does-not-exist) — basic
 1. [How do I implement a paged search?](#user-content-how-do-i-implement-a-paged-search) — advanced
@@ -410,6 +411,41 @@ public async Task<CreateResult> CreateAssetAsync(CreateAssetRequest body)
   nothing and saves an hour.
 - The same pair exists on `BaseHttpClientApiClient` and `BaseDynamicApiClient<T>` for a plain
   `HttpClient` and for a vendor SDK respectively.
+
+## How do I read many assets when the API takes one at a time?
+
+*Basic.* `GetAssetsAsync` and `GetAssetsDownloadItemMappingsAsync` receive a whole list of asset
+IDs. Use the bulk endpoint of the external system when it has one. When it only reads one asset per
+call, run those calls through `SelectInParallelAsync` or `ForEachInParallelAsync` of the data adapter
+base class. Both call `ParallelExecutor` (`SmintIo.Portals.SDK.Core.Execution`), which a connector
+client without a base class uses directly:
+
+```C#
+public override async Task<GetAssetsResult> GetAssetsAsync(GetAssetsParameters parameters, IProgressMonitor progressMonitor)
+{
+    var assetDataObjects = await SelectInParallelAsync(
+        parameters.AssetIds,
+        (assetId, cancellationToken) => GetAssetDataObjectAsync(assetId.UnscopedId)).ConfigureAwait(false);
+
+    return new GetAssetsResult()
+    {
+        AssetDataObjects = assetDataObjects.Where(assetDataObject => assetDataObject != null).ToArray()
+    };
+}
+```
+
+- **The platform sets how many items run at once**, the same number for every call and every
+  connector.
+- **Never write a parallel loop of your own**: no `Task.WhenAll` over a list, no
+  `Parallel.ForEachAsync`, no bulkhead. Such a loop has its own limit, or none, and runs into the
+  rate limit of the external system.
+- **The calls run concurrently on the same data adapter and client instance.** Whatever they touch
+  must be thread safe: no shared `List<T>` or `Dictionary<,>` that they write to, no field that
+  holds the state of one asset.
+- The results come back in the order of the items. The first error stops the remaining items and
+  is thrown.
+- A call inside the loop may run a parallel call again, for example to read the collections of one
+  asset. It runs its items one after another, so nested calls do not multiply the load.
 
 ## How do I cache an expensive lookup?
 
