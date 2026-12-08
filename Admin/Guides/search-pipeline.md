@@ -33,12 +33,21 @@ An empty `formItemAllowList` allows every search fragment. A fragment in `formIt
 
 The search page reads one data source. The attribute must be indexed in that data source, not in another one.
 
+## Sort options
+
+- The sort options of the search page come from their own field of the data adapter configuration, `SmintIoIntegrationLayerSearchIndexSortMetadataAttributeList`, not from the list of indexed attributes. An entry there does not need to be indexed as a filter too.
+- Each entry holds the `json_path_selector`, the `labels` that the sort menu shows, `default_sort` and the two default flags of the table below. These three count only on an entry of the sort list.
+- Relevance is always offered, also when the list does not name it. Without a query the results sort by the entry with `is_default_sort_metadata_attribute`, with a query by the entry with `is_query_default_sort_metadata_attribute`. Flag one entry each. Without a flagged entry the results sort by relevance.
+- The search page shows the sort as the search fragments `smintIo:sortBy` and `smintIo:sortOrder`. A `formItemAllowList` that is not empty must name both, or the sort is hidden. `formItemDenyList` can hide them too.
+
 ## If the filter is missing
 
 1. Read the search page with `page_configuration_get` and check which data source it reads.
 2. Check that this data adapter configuration indexes the attribute, with `data_adapter_configuration_get`.
 3. Check `formItemAllowList` and `formItemDenyList` of the facet based search form.
 4. Change the form with `page_edit_add`, then save with `page_edit_save_draft` or `page_edit_save_live`.
+
+A missing sort option goes the same way, with the sort list of the data adapter configuration in step 2 and `smintIo:sortBy` and `smintIo:sortOrder` in step 3.
 
 ## Options of an indexed attribute
 
@@ -54,10 +63,10 @@ The search page reads one data source. The attribute must be indexed in that dat
 | `include_values`, `exclude_values` | The values to include, the values to exclude |
 | `include_empty_values` | Includes empty values in the field selection |
 | `number_of_values_to_display` | The number of filter values shown before the rest is offered on request, 15 by default |
-| `default_sort` | The sort direction when this attribute sorts the results. `desc` sorts descending. `default` and `asc` sort ascending |
+| `default_sort` | The sort direction when this attribute sorts the results, on an entry of the sort list only. `desc` sorts descending. `default` and `asc` sort ascending |
 | `values_sort` | The order of the filter values. `count_desc` and `default` put the values with most assets first, `count_asc` those with fewest. `natural_asc` and `natural_desc` sort by name. Date range filters keep their range order |
-| `is_default_sort_metadata_attribute` | Marks the default sort attribute |
-| `is_query_default_sort_metadata_attribute` | Marks the default sort attribute when a query string is given |
+| `is_default_sort_metadata_attribute` | Marks the default sort attribute, on an entry of the sort list only |
+| `is_query_default_sort_metadata_attribute` | Marks the default sort attribute when a query string is given, on an entry of the sort list only |
 | `split_values` | Splits values by common delimiters |
 | `clean_space_equivalents` | Replaces space equivalents by spaces |
 | `search_substrings` | Searches substrings, not only edge-ngrams |
