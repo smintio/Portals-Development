@@ -1,7 +1,7 @@
 The Smint.io Portals connector meta-model
 =========================================
 
-Current version of this document is: 2.1.1 (as of 15th of September, 2026)
+Current version of this document is: 2.1.2 (as of 16th of December, 2026)
 
 How a connector describes the external system's own schema, so that Smint.io Portals can interpret
 the data your data adapter delivers.
@@ -28,6 +28,7 @@ against a real system, see the
 1. [The converter — where the meta-model does its work](#user-content-the-converter--where-the-meta-model-does-its-work)
 1. [Lifecycle: when your meta-model is built, and what happens to it](#user-content-lifecycle-when-your-meta-model-is-built-and-what-happens-to-it)
 1. [The identifier, and forcing a full re-index](#user-content-the-identifier-and-forcing-a-full-re-index)
+1. [Entity keys in search fragment ids](#user-content-entity-keys-in-search-fragment-ids)
 1. [Things that are easy to get wrong](#user-content-things-that-are-easy-to-get-wrong)
 
 ## Why there is a meta-model at all
@@ -473,6 +474,39 @@ It is also expensive. A full re-index of a large customer source takes real time
 capacity, so on a production source, agree it with Smint.io before you ship a version that changes
 the identifier — say plainly in the release notes that it will trigger one.
 
+## Entity keys in search fragment ids
+
+When a connector configuration is set up, Smint.io rewrites every entity key to
+`c<connector configuration id>___<entity key>`. The path of a property in an indexed asset is
+`rawData.c<connector configuration id>___<entity key>.<property key>`, such as
+`rawData.c<n>___MyAsset.Keywords`.
+
+A search fragment id is the same path, except for the entity keys in this table:
+
+| Entity key in the asset path | Entity key in the search fragment id |
+|---|---|
+| `___SharepointFile.` | `___SF.` |
+| `___CloudinaryResource.` | `___CR.` |
+
+Every other entity key is identical in both, so `rawData.c<n>___MyAsset.Keywords` is the asset
+path and the search fragment id at the same time.
+
+The short form follows the text of the entity key, not the connector that declares it. A
+connector of your own whose entity key is `SharepointFile` or `CloudinaryResource` gets the short
+form too. Choose another key, also when you copy the SharePoint connector as a sample.
+
+Read a search fragment id from the portal, never derive it. The allowed values of the fields
+`formItemAllowList` and `formItemDenyList` of the facet based search form list the search
+fragments of the portal's data sources, each with the label
+`<connector configuration name> > <field name>`, such as `rawData.c<n>___SF.Keywords` for
+"Microsoft SharePoint > Keywords". An agent reads them with `form_allowed_values_search`, with the
+kind `component`, the `portalUuid`, the `uuid` of the search form from
+`page_configuration_component_configurations_list` and the `fieldId` `formItemAllowList`.
+
+A dynamic content routing script uses both forms, and mixing them up fails without an error. See
+[the identifier is abbreviated in search, expanded in the asset](../../Admin/DynamicContentRouting/docs/smintio-dcr-script-reference.md#user-content-the-identifier-is-abbreviated-in-search-expanded-in-the-asset),
+which an agent reads in `guide:dynamic-content-routing-script-reference`.
+
 ## Things that are easy to get wrong
 
 - **Never hard-code an entity key.** Keys are rewritten per connector configuration during setup, so
@@ -492,6 +526,8 @@ the identifier — say plainly in the release notes that it will trigger one.
   makes what is already indexed uninterpretable. That is what a full re-index is for.
 - **Your meta-model is the filter.** If data is missing in the portal, check the declaration before
   you debug the conversion — an undeclared property is dropped without a word.
+- **Read a search fragment id from the portal.** Two entity keys are shortened there, see
+  [entity keys in search fragment ids](#user-content-entity-keys-in-search-fragment-ids).
 
 ## Questions
 

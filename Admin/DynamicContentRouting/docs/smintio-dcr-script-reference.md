@@ -1,7 +1,7 @@
 Dynamic Content Routing script reference
 ========================================
 
-Current version of this document is: 1.0.0 (as of 16th of September, 2026)
+Current version of this document is: 1.0.1 (as of 16th of December, 2026)
 
 This is the complete contract for the two scripts a Dynamic Content Routing configuration
 carries: what functions exist, what they return, and what they do to the request. For what
@@ -414,18 +414,22 @@ denied or everything is allowed depending on how the comparison is written.
 |---|---|
 | `___SF.` | `___SharepointFile.` |
 | `___CR.` | `___CloudinaryResource.` |
-| `___TC_` | `___ThronContent_` |
 
 So the same field is `rawData.c101___CR.region` to the prepare script and
 `["rawData", "c101___CloudinaryResource", "region"]` to the validate script. Entity keys
-that are not in this table are identical in both.
+that are not in this table are identical in both. See
+[entity keys in search fragment ids](../../../Backend/docs/smintio-connector-metamodel.md#user-content-entity-keys-in-search-fragment-ids)
+(`guide:connector-meta-model`) for the full rule.
 
 ### Finding the id
 
 Read the id from the portal itself rather than deriving it. Open the search page the routing will
 apply to, inspect the filter panel's form item definitions, and take the id verbatim. The
 connector instance number is part of it, so an id is specific to one connector configuration and
-does not survive being copied to another tenant or another environment.
+does not survive being copied to another tenant or another environment. An agent reads the ids
+as described in
+[entity keys in search fragment ids](../../../Backend/docs/smintio-connector-metamodel.md#user-content-entity-keys-in-search-fragment-ids)
+(`guide:connector-meta-model`).
 
 ## Reading the asset — validate asset access only
 
