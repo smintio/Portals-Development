@@ -74,10 +74,10 @@ Settle these before the first line. Guessing any of them produces a scheme that 
 ## The short version — what is most often got wrong
 
 - **Search fragment ids are abbreviated; asset data object paths are not.** `___SF.` /
-  `___CR.` / `___TC_` in a search id become `___SharepointFile.` / `___CloudinaryResource.` /
-  `___ThronContent_` in a path. Getting this wrong fails silently — the search half works, the
-  access half reads `null`, and the scheme leaks or denies everything. Check both halves of every
-  paired script for it before anything else.
+  `___CR.` in a search id become `___SharepointFile.` / `___CloudinaryResource.` in a path.
+  Every other entity key is the same in both. Getting this wrong fails silently — the search
+  half works, the access half reads `null`, and the scheme leaks or denies everything. Check both
+  halves of every paired script for it before anything else.
 - **A setter with an unknown id does nothing and reports nothing.** It adds a value nothing reads.
   Read every fragment id from the portal's own filter panel; never derive one.
 - **Match enums on keys, never on display names.** Display names are localized and editable.
