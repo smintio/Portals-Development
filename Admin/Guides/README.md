@@ -5,6 +5,7 @@ These guides are for an agent that works in the Portals administration through t
 
 | Guide | |
 |---|---|
+| [Approval workflows reference](approval-workflows.md) | Where each shipped approval workflow is switched on, the type names of `tasks_list`, and the tool for each state and action of a task. |
 | [Drafts and live](drafts-and-live.md) | Which changes are saved as a draft for review and which are live at once, and the safe order of work for page edits. |
 | [Permissions model](permissions-model.md) | How backend users and frontend users get their permissions, and how to find out why a call was refused. |
 | [From a source attribute to a portal search filter](search-pipeline.md) | The two steps that turn an attribute of a source system into a filter in the portal search, and what to check when a filter is missing. |
