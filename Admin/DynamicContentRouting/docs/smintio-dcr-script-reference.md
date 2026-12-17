@@ -1,7 +1,7 @@
 Dynamic Content Routing script reference
 ========================================
 
-Current version of this document is: 1.0.1 (as of 16th of December, 2026)
+Current version of this document is: 1.0.2 (as of 17th of December, 2026)
 
 This is the complete contract for the two scripts a Dynamic Content Routing configuration
 carries: what functions exist, what they return, and what they do to the request. For what
@@ -458,6 +458,9 @@ if (!assetRegions || assetRegions.filter((region) => allowedRegions.includes(reg
 
 Every getter comes in two forms: `…Value(propertyKey)` for a property on the object you hold, and
 `…ValueByPath(path)` taking an array of path elements for a property nested inside it.
+
+The same accessor is available in the Liquid templates of data processors, as `accessor` on an
+asset — see [Liquid templates in data processors](../../Guides/liquid-templates.md#user-content-reading-any-field-with-the-accessor).
 
 | Getter | Returns |
 |---|---|

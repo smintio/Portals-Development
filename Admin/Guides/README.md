@@ -6,6 +6,7 @@ These guides are for an agent that works in the Portals administration through t
 | Guide | |
 |---|---|
 | [Drafts and live](drafts-and-live.md) | Which changes are saved as a draft for review and which are live at once, and the safe order of work for page edits. |
+| [Liquid templates in data processors](liquid-templates.md) | Which data processors take a Liquid template, what each template can read, and how to read any field of an asset with the accessor. |
 | [Permissions model](permissions-model.md) | How backend users and frontend users get their permissions, and how to find out why a call was refused. |
 | [From a source attribute to a portal search filter](search-pipeline.md) | The two steps that turn an attribute of a source system into a filter in the portal search, and what to check when a filter is missing. |
 | [Set up SharePoint and OneDrive](sharepoint-setup.md) | How to set up the SharePoint and OneDrive connectors, standard or high security mode, what the Azure app registration needs, and the order of work from the sign in to the folders. |

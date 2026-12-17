@@ -1,7 +1,7 @@
 Smint.io Portals data processors
 ===============================
 
-Current version of this document is: 1.2.0 (as of 16th of September, 2026)
+Current version of this document is: 1.3.0 (as of 17th of December, 2026)
 
 A data processor hooks into a data adapter's operations and changes what goes in or what comes
 out. It is the component type to reach for when the data is right but its *shape*, its *naming*
@@ -21,6 +21,7 @@ adapter can have several processors attached, each with its own configuration an
 1. [How a processor is attached](#user-content-how-a-processor-is-attached)
 1. [Capability interfaces](#user-content-capability-interfaces)
 1. [Privileged processors](#user-content-privileged-processors)
+1. [Liquid templates](#user-content-liquid-templates)
 1. [Things that are easy to get wrong](#user-content-things-that-are-easy-to-get-wrong)
 
 ## What a data processor is for
@@ -146,6 +147,11 @@ download or substituting its content.**
 
 `ICreateCompositeAssetDataProcessorLifecyclePhase` receives the download item mappings for a
 whole set of assets and returns one stream — the hook for generating a single file out of many.
+It also receives the `IPortalsContextModel` of the user who asked for the download, with the
+custom form values of their portal user groups, so the file can be tailored to that user. The
+file is usually built later, in a download job, so the context carries the user but no page,
+share or request. When several processors serve the same download group, return `null` for a
+download item your configuration did not create: the platform then asks the next processor.
 
 **Templates**
 
@@ -275,6 +281,73 @@ handed.
 
 Do not implement it unless you have agreed the need with Smint.io. A processor that works
 without it should not ask for it.
+
+## Liquid templates
+
+A processor whose output an administrator should shape — a file name, an asset name, a text, a
+whole presentation — takes a [Liquid](https://shopify.github.io/liquid/) template as a
+configuration field instead of hard-coding the format. The worked example is the
+[download naming recipe](smintio-backend-recipes.md#user-content-how-do-i-write-a-data-processor-that-renames-a-download);
+this section is the contract behind it. For the administrator's side — the models of the
+standard processors and how to write a template — see
+[Liquid templates in data processors](../../Admin/Guides/liquid-templates.md).
+
+### Rendering
+
+Mark the field with `[IsLiquid]`, take `ILiquidRenderer` from the service provider, and render
+with `RenderLiquid(Context, template, model)`. Pass your own `Context`: parsed templates are
+cached per configuration and configuration version, so an administrator's edit takes effect on
+the next call without anything on your side.
+
+- The **model** is any class implementing `ILiquidModel`. Its public members are available to
+  the template in **camelCase** — `MetadataAttributes` is written `metadataAttributes`.
+- A template **can call functions**, which is how the accessor below works.
+- The template is rendered in the **culture of the request**: `date` and number formatting and
+  every localized text follow it. A processor that produces a localized value renders once per
+  culture rather than once for the request — see the pitfalls of the recipe.
+- A template is **stopped after 8,192 steps** and nests at most 20 levels. A loop over every
+  asset of a large download times a loop over many fields can reach the step limit; keep loops
+  inside a template short.
+- `RenderLiquid` returns `null` for an empty template and **throws** for a template with a
+  syntax error. Catch that where a broken template must not break the request, and check the
+  rendered result before you use it — a template can render to nothing but whitespace.
+
+### The data object accessor
+
+Derive the class that carries an asset from `LiquidDataObjectModel`. It gives the template an
+`accessor` member: the same read-only accessor that a Dynamic Content Routing script gets from
+`getDataObject()`, with the same getters and the same rules for walking a path. Its getters are
+listed in the
+[script reference](../../Admin/DynamicContentRouting/docs/smintio-dcr-script-reference.md#user-content-the-data-object-accessor);
+in a template they are called as functions:
+
+```liquid
+{% assign accessor = assetDataObject.accessor %}
+{% assign collections = accessor.getStringArrayValueByPath("rawData", "c1___Asset", "collection", "collection_tags", "smintIoListDisplayName") %}
+{% assign skus = accessor.getStringArrayValueByPath("rawData", "c1___Asset", "assetProducts", "aliases", "value") %}
+{{ collections | sort_natural | join: " " }} - {{ skus | first }}
+```
+
+Three differences from the script accessor:
+
+- A getter that finds nothing returns **`nil`**, also in its array form — test with
+  `== blank` rather than for an empty array.
+- `getDataObjectValue…` and `getDataObjectArrayValue…` **are not available** in a template. Walk
+  to the value you need with a path instead.
+- A path that runs through a list, such as `assetProducts` or the values of a taxonomy field,
+  collects the values of **every** element for the array getters, and returns the **first** one
+  found for the scalar getters.
+
+`smintIoListDisplayName` at the end of a path to a taxonomy field returns its display names in
+the request culture; `smintIoId` returns its keys. As in a script, compare on keys and show
+display names.
+
+### The model is published API
+
+Every public member of your model is a name an administrator writes into a template that is
+then stored in a portal. Treat it like a public interface: add members, never rename or remove
+one, and document what each holds. The standard processors also carry German aliases of their
+members (`assetDatenObjekt` for `assetDataObject`); a new member does not need one.
 
 ## Things that are easy to get wrong
 
