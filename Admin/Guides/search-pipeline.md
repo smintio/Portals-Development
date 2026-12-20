@@ -31,6 +31,8 @@ An empty `formItemAllowList` allows every search fragment. A fragment in `formIt
 
 `form_allowed_values_search` on either field, with the `portalUuid`, lists the search fragments of the portal with the label the admin UI shows. `form_schema_get` names the fragments a field holds in `selectedValues`.
 
+Some fields of a search component take search groups, the groups of filters that a data source offers, such as the fields that collapse or hide groups of filters. `form_allowed_values_search` on such a field, with the `portalUuid`, lists the search groups of the portal with a label that names the data source and the search group. A field also takes the id of a search group that is not listed.
+
 The search page reads one data source. The attribute must be indexed in that data source, not in another one.
 
 ## Sort options
