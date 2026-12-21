@@ -271,6 +271,13 @@ your own string resources*. Two things to keep in mind here:
   instances that already exist. Default to `@DefaultValue`.
 - A new or changed resource is an **annotation-level change**: it does not reach the page
   editor until the package is published.
+- **A copy of a component that is already on a page gets neither new properties' defaults nor new
+  embedded resources.** Both are applied only when the component is dropped onto a page. A
+  release that added a column with three new text properties showed "Translation not available"
+  in that column on the existing copy. Removing the component and adding it again fixed it. Say
+  this whenever a release adds a property or a resource.
+- After the registration, a new version can take a few minutes to show up on the portal. Wait
+  before you debug a version that is "not there".
 
 After changing `resources/definition.ts`, run `npm run build:resources` (or the full
 `npm run build`). `npm run watch` does not.
