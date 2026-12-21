@@ -29,6 +29,8 @@ A backend user gets permission flags through the backend user groups the user be
 
 A frontend user group is attached to one or more portals. Its settings decide what a visitor of that portal sees, for example the page and data source permissions. The flags that manage them include `read_frontend_user_groups`, `update_frontend_user_group` and `add_portal_frontend_user_group`.
 
+A setting that lets a visitor ask for access, a permission or a download starts an approval workflow. Read guide:approval-workflows for these settings and for the tasks they create.
+
 ## Why was my call refused
 
 A refusal is permanent. It is not a temporary failure, so do not retry the call. The error says so, and the server instructions repeat it.
