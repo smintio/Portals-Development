@@ -4,7 +4,7 @@ This directory is about **Sminted UI widgets and page templates**, built with `@
 and `@smintio/sminted-ui-core-components`. It is written for an agent reviewing a widget before it is
 released, and for the developer reading over its shoulder.
 
-| | |
+| File | What it holds |
 |---|---|
 | `smintio-sminted-widget-review.md` | the review: what to check, why, and the checklist |
 
@@ -29,7 +29,17 @@ released, and for the developer reading over its shoulder.
 8. **Run the project's checks** (formatter, linter, type check, unit and story tests, build) and report what
    passed, what failed and what was skipped.
 
+9. **Review the latest code**, with every merged change in. When asked to check again, go through every
+   widget and every rule, not only the spot that was found.
+
 ## Most often got wrong
+
+- A component type chosen from the widget's name or its predecessor instead of what it does, or
+  `ui-type-custom` for a released widget.
+- A widget named after one case of what it shows (*document teaser* for a card that shows any asset), and
+  the same mistake left in other widgets.
+- One concept with several names: different ids for the same setting in two widgets, a title that does not
+  match the component type, design mappings or stories not renamed with the code.
 
 - Fallback texts in the code (`l(model, 'Text')`, `?? 'Text'`) instead of a default in the configuration.
 - A new text resource where one with the same meaning already exists in every portal.
