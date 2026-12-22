@@ -1,7 +1,7 @@
 Description
 ===========
 
-Current version of this document is: 1.5.0 (as of 16th of September, 2026)
+Current version of this document is: 1.6.0 (as of 22nd of December, 2026)
 
 This repository is the guide to **development for Smint.io Portals** — examples, reference
 documentation and tools.
@@ -24,11 +24,15 @@ Custom components
 
 - [What are Smint.io Portals components?](Overview/)
 
-- [Developing frontend components](Frontend/Legacy/)
+- [Developing Vue 2 frontend components](Frontend/Legacy/)
 
 	- Page templates
 	- UI components
 	- [Recipes: how do I …?](Frontend/Legacy/docs/smintio-frontend-recipes.md)
+
+- [Developing Sminted UI components](Frontend/Sminted%20UI/) — the new frontend stack, still in the works
+
+	- [Reviewing a Sminted UI widget](Frontend/Sminted%20UI/review/smintio-sminted-widget-review.md)
 
 - [Developing backend components](Backend/)
 
@@ -45,7 +49,7 @@ This is the tools you need for developing Smint.io Portals components:
 
 - The [Data Adapter Exporter CLI tool](Tools/Portals-DataAdapter-SDK-DataAdapterExporter-CLI/Release/) is used to generate TypeScript public API interface definitions from backend component assemblies
 - The [Portals-SDK-PublishComponent-CLI tool](Tools/Portals-SDK-PublishComponent-CLI/Release/) is used to compile, package and deploy components
-- The [Portals-DevServer](Tools/Legacy/Portals-DevServer/Release/) is used for local distribution of frontend components
+- The [Portals-DevServer](Tools/Legacy/Portals-DevServer/Release/) is used for local distribution of Vue 2 frontend components
 
 Please note that future tools may be added or existing ones may be updated based on user feedback.
 

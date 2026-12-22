@@ -3,7 +3,7 @@ What are Smint.io Portals components?
 
 This README.md serves to clarify the general concept of Smint.io Portals components.
 
-Current version of this document is: 2.4.0 (as of 15th of September, 2026)
+Current version of this document is: 2.5.0 (as of 22nd of December, 2026)
 
 1. [Overview](#user-content-overview)
 1. [Getting access to the SDKs](#user-content-getting-access-to-the-sdks)
@@ -83,7 +83,16 @@ What differs is who may deploy, and where:
 
 ![Visual representation](./images/components-overview.png "Visual representation")
 
-## [Frontend components](../Frontend/Legacy/)
+## Frontend components
+
+Frontend components are built with one of two stacks:
+
+- **[Vue 2](../Frontend/Legacy/)** — the stack of the components Smint.io ships today, with TypeScript,
+  Vue.js 2 and Vuetify 2.
+- **[Sminted UI](../Frontend/Sminted%20UI/)** — the new stack, with Vue.js 3 and the Sminted UI SDK. It is
+  still in the works, so build production components with Vue 2 for now.
+
+Both use the same concepts, described below.
 
 ### UI components
 
