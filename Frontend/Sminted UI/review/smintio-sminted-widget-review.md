@@ -1,10 +1,11 @@
 Reviewing a Sminted UI widget
 =============================
 
-Current version of this document is: 1.1.0 (as of 22nd of December, 2026)
+Current version of this document is: 1.2.0 (as of 22nd of December, 2026)
 
 1. [Before you start](#user-content-before-you-start)
-1. [Ids, types and slots](#user-content-ids-types-and-slots)
+1. [Component types and slots](#user-content-component-types-and-slots)
+1. [Naming](#user-content-naming)
 1. [Resources and assets](#user-content-resources-and-assets)
 1. [Text settings](#user-content-text-settings)
 1. [Plural texts and placeholders](#user-content-plural-texts-and-placeholders)
@@ -30,11 +31,34 @@ first. The default values it declares with `@DefaultValue` name text resources t
 every portal; reuse them instead of inventing new ones. The Vue 2 conventions are described in the
 [Vue 2 frontend guide](../../Legacy/README.md) and its [UI component catalogue](../../Legacy/docs/smintio-ui-components.md).
 
-## Ids, types and slots
+## Component types and slots
 
 - The component type decides where the widget can be placed. Choose it from the
   [frontend component types](../../Legacy/docs/smintio-frontend-component-types.md); a page template
   slot only accepts the types it lists, so a footer slot, for example, takes only a `ui-type-footer`.
+- **The type reflects what the widget does**, judged from its code and stories, not from its name or from
+  the component it replaces. A widget that shows an image, a video or an asset next to a text is *media
+  with text*, not *image with text*; a card that shows any single asset is a teaser, not a document viewer.
+- `ui-type-custom` is not for a released widget. If no type fits, ask Smint.io for a new one.
+- A page template's slots accept only the types that belong there, and its main slot is named after its
+  content (`form`, `banner`). Parts the administrator should not swap out, such as a header's logo, are not
+  slots for widgets.
+
+## Naming
+
+Give one thing one name, and use it everywhere: package, folder, Vue component file, configuration id,
+title, stories, tests and design mappings.
+
+- **The name says what the widget shows.** A teaser that shows any asset is an *asset teaser*, not a
+  *document teaser*; a widget that shows portal resources next to a text is *resource with text*. When one
+  name turns out wrong, check the other widgets for the same mistake.
+- **The title** is in sentence case, says what the widget shows, and matches the name of its component
+  type (*Chooser* / *Auswahl*). The names of the Vue 2 components it replaces are a good reference.
+- **The same concept has the same id in every widget**: a setting id, a text key or an action id means the
+  same thing wherever it appears, and uses the portal's term (an action that adds to a collection is
+  `collect…` and labelled *Remember*, never *favorite*).
+- Group titles are in sentence case, never in capitals (*Content*, not *CONTENT*).
+- Rename the design mappings (Figma tables), stories and tests together with the code and the texts.
 - **Keep ids stable once a widget is released.** Every placement stores its values under the setting
   ids, and text resources are referenced by their key. Renaming the component id, a setting id or a text
   key leaves existing placements with values nothing reads. If a rename cannot be avoided, contact
@@ -87,6 +111,10 @@ Rules:
   stay unambiguous (`text_content_loading_failed`, not `error_text`). Give it a name in the pattern
   *<Meaning> text* or *<Meaning> button text* (German *<Bedeutung> Text*, *<Bedeutung> Button Text*), and
   texts in English and German. If you think a text should exist in every portal, ask Smint.io.
+- **What happens to a shipped text**: the portal creates it when the widget is first placed, and keeps a
+  text that already exists under the same key. Texts shipped by Smint.io's own widgets become standard
+  resources; texts shipped by other widgets are normal resources, which an administrator can delete once
+  nothing uses them. So a widget ships every text it references that does not exist in every portal.
 - **Error codes returned by the platform** are shown with the platform's own translated message
   (`useFilters().t(code)`), not with a text setting.
 - **A new widget version does not change texts a portal already stores.** A changed default reaches
@@ -153,7 +181,9 @@ description) and every page template (name and description); they follow the sam
 
 ## Checklist
 
-1. Component type fits the slots the widget is meant for; ids unchanged since the last release.
+1. Component type reflects what the widget does and fits the slots it is meant for; no `ui-type-custom`.
+1. One name everywhere (package, folder, file, id, title, stories, design mappings); the name and the title say what the widget shows; the same concept has the same id in every widget.
+1. Ids unchanged since the last release.
 1. No customer, partner or agency names in the package; nothing left over from removed components.
 1. Image and video resources use `resource().image()` / `resource().video()`; asset and resource wording correct.
 1. Every text classified: standard text with a default key, widget text shipped with `.setup`, typed text, or screen reader label.

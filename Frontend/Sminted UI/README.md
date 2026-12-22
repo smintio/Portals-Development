@@ -28,7 +28,7 @@ The concepts of UI components, page templates, component types and slots are the
 
 ## What is in this directory
 
-| | |
+| Folder | What it holds |
 |---|---|
 | [`review/`](review/) | how to review a Sminted UI widget or page template before it is released: [the review guide](review/smintio-sminted-widget-review.md) with its checklist, and `CLAUDE.md` with the working rules for an agent doing the review |
 
