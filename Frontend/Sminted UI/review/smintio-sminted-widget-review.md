@@ -1,7 +1,7 @@
 Reviewing a Sminted UI widget
 =============================
 
-Current version of this document is: 1.0.0 (as of 22nd of December, 2026)
+Current version of this document is: 1.1.0 (as of 22nd of December, 2026)
 
 1. [Before you start](#user-content-before-you-start)
 1. [Ids, types and slots](#user-content-ids-types-and-slots)
@@ -41,6 +41,10 @@ every portal; reuse them instead of inventing new ones. The Vue 2 conventions ar
   Smint.io before releasing, so that stored placements can be carried over.
 - **Do not change the kind of a released setting** (for example from a text resource to a typed text).
   A value stored for the old kind cannot be read by the new one.
+- **No customer, partner or agency names** in a package: not in code, comments, stories, documentation or
+  design links.
+- When a component is removed, delete what only it used: its files, styles, tests, stories and design
+  tokens. Check the imports first.
 
 ## Resources and assets
 
@@ -71,6 +75,10 @@ Rules:
   missing value. Resolve text settings with `withLocalizedStrings(labels, keys)`, which leaves a missing
   text empty. The default belongs in the configuration: when a placement stores no value, the setting's
   default value is used.
+- **The SDK does not check that a default key exists.** A misspelt key shows an empty text; compare every
+  default with the text resources the portal has and the ones the widget ships.
+- **A text may be optional by design**, for example a caption where an empty value shows only an icon.
+  Give it no default and say in the help text what an empty value does.
 - **Reuse before inventing.** Before adding a text resource, look for an existing one with the same
   meaning: `button_download`, `button_share_asset`, `button_remember`, `button_submit`,
   `text_no_results_found`, `text_total_results`, `text_select_first_n_items`, `text_loading` and many
@@ -101,7 +109,8 @@ A plural text holds one form per count, separated by `|`: `No results | One resu
 
 ## Admin texts
 
-Every setting has a label and a help text, in English and German.
+Every setting has a label and a help text, in English and German. So do the widget itself (title and
+description) and every page template (name and description); they follow the same rules.
 
 - **Help texts are rendered as sanitized HTML; labels are plain text.** In a help text, put the name of a
   setting, an option, a group, a button, a text resource or a page, and an example value, in
@@ -111,6 +120,8 @@ Every setting has a label and a help text, in English and German.
   (<i>Balanced</i>)*.
 - Describe an icon button by its look (*the button with the three dots*), not by its screen reader name.
 - No internal names: no names of design-system components, libraries or code concepts.
+- Use the terms the portal uses elsewhere. The action that adds an asset to a collection is *Remember*
+  (German *Merken*), whatever its id says.
 - Sentence case for labels and titles. Option labels never start with a lowercase letter.
 - German texts are proper German, with correct hyphenation (*E-Mail-Adresse*, *Kopfzeile*, *Fußzeile*),
   and address the reader with *Sie*. Established product terms may stay in English (*Subline*, *Topline*,
@@ -135,21 +146,25 @@ Every setting has a label and a help text, in English and German.
 - A new test or check has to fail before it means anything: introduce the defect it should catch, see it
   fail, then remove the defect.
 - Render the stories with the defaults of the configuration, so that a missing default shows up as an
-  empty text.
+  empty text. A story that passes an empty settings object (`locale: {}`) hides the defaults; leave such
+  props out.
 - Compare the configuration with the language files: every setting has a label and a help text in both
   languages, and every key in the language files is used.
 
 ## Checklist
 
 1. Component type fits the slots the widget is meant for; ids unchanged since the last release.
+1. No customer, partner or agency names in the package; nothing left over from removed components.
 1. Image and video resources use `resource().image()` / `resource().video()`; asset and resource wording correct.
 1. Every text classified: standard text with a default key, widget text shipped with `.setup`, typed text, or screen reader label.
-1. No fallback texts in the code; missing texts stay empty.
+1. No fallback texts in the code; missing texts stay empty; every default key exists; optional texts say what empty does.
 1. Plural texts use `pluralForm` and `fillPlaceholders`, tested with characters outside Latin-1.
 1. Help texts in HTML with `<i>` references that match what the administrator sees; labels plain text.
-1. Sentence case, no lowercase option labels, proper German, the same label for the same setting.
+1. Widget title and description, page template names: English and German, same rules as settings.
+1. Sentence case, no lowercase option labels, proper German, the portal's terms, the same label for the same setting.
 1. Screen reader labels in English in the code; icon-only buttons always named.
 1. Language files complete in both languages, no unused keys.
+1. Stories show the configuration's defaults (no empty settings objects).
 1. Formatter, linter, type check, tests and build pass; new tests seen failing first.
 
 Contributors

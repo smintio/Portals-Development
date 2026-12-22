@@ -40,3 +40,8 @@ released, and for the developer reading over its shoulder.
 - `l()` called with parameters or a plural choice; use `pluralForm` and `fillPlaceholders`.
 - An icon-only button without an accessible name once its label is cleared.
 - Renamed ids or a changed setting kind after release, which leaves stored values unread.
+- A default key with a typo; the SDK does not check it, the text just stays empty.
+- The widget's own title and description, or a page template's name, left untranslated or in English
+  German.
+- Stories that pass an empty settings object and so hide the defaults.
+- Customer, partner or agency names in code, comments or stories.
